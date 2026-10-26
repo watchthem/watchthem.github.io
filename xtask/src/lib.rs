@@ -415,6 +415,7 @@ pub fn hotkey_popup(name: &str) -> Markup {
                     }
                     dt { "R" } dd { "show / type a seed to replay" }
                     dt { "S" } dd { "save screenshot" }
+                    dt { "P" } dd { "show / hide FPS" }
                     dt { "2-finger slide" } dd { "adjust speed (touch)" }
                     @if has_variant_switch {
                         dt { "swipe" } dd { "switch game variant (touch)" }
@@ -1504,6 +1505,64 @@ pub fn fullscreen_bridge() -> Markup {
                  \x20   hcgUpdateWakeLock();\n\
                  \x20 });\n\
                  });"
+            )))
+        }
+    }
+}
+
+/// The web half of the `P` FPS readout (native draws its own in `control::FpsMeter`).
+/// Runs its own `requestAnimationFrame` loop, only while shown, and reads the
+/// browser-supplied frame timestamps rather than the game's clock — so besides average
+/// fps and worst frame it counts **skipped refreshes**: a gap of ~2× the refresh
+/// interval is a frame the browser never produced (busy main thread, GPU backpressure),
+/// which the game loop can't see. The refresh interval is the shortest gap since `P`
+/// turned it on — not a rolling window, which drifts up under sustained low fps (every
+/// recent gap is long) and stops counting skips; re-press `P` after moving the window
+/// to a slower monitor. Drops after the browser hands a
+/// frame to the OS compositor have no web API and aren't counted. Hidden tabs pause rAF,
+/// so the gap across a `visibilitychange` is discarded. Opt-in by keypress only, so
+/// nothing to hide under `?embed=1`/`?stream=1`.
+pub fn fps_meter() -> Markup {
+    html! {
+        style {
+            (PreEscaped("#hcg-fps { display: none; position: fixed; z-index: 9; \
+    left: calc(10px + env(safe-area-inset-left)); bottom: calc(10px + env(safe-area-inset-bottom)); \
+    padding: 6px 8px; background: rgba(0,0,0,0.6); color: #ddd; \
+    font: 13px monospace; white-space: pre; pointer-events: none; }\n\
+    #hcg-fps.open { display: block; }"))
+        }
+        div id="hcg-fps" {}
+        script {
+            (PreEscaped(minify_js(
+                "(function() {\n\
+                 \x20 var el = document.getElementById('hcg-fps');\n\
+                 \x20 var on = false, last = 0, iv = Infinity, frames = 0, dropped = 0, worst = 0, winStart = 0;\n\
+                 \x20 function tick(t) {\n\
+                 \x20   if (!on) return;\n\
+                 \x20   requestAnimationFrame(tick);\n\
+                 \x20   if (last) {\n\
+                 \x20     var d = t - last;\n\
+                 \x20     frames++;\n\
+                 \x20     if (d > worst) worst = d;\n\
+                 \x20     if (d > 2 && d < iv) iv = d;\n\
+                 \x20     dropped += Math.max(0, Math.round(d / iv) - 1);\n\
+                 \x20   } else winStart = t;\n\
+                 \x20   last = t;\n\
+                 \x20   if (t - winStart >= 1000) {\n\
+                 \x20     el.textContent = Math.round(frames * 1000 / (t - winStart)) + ' fps @' + Math.round(1000 / iv) + 'Hz\\n' +\n\
+                 \x20       'skipped ' + dropped + '/s  worst ' + Math.round(worst) + ' ms';\n\
+                 \x20     frames = 0; dropped = 0; worst = 0; winStart = t;\n\
+                 \x20   }\n\
+                 \x20 }\n\
+                 \x20 function reset() { last = 0; frames = 0; dropped = 0; worst = 0; }\n\
+                 \x20 document.addEventListener('visibilitychange', reset);\n\
+                 \x20 document.addEventListener('keydown', function(e) {\n\
+                 \x20   if (e.key !== 'p' && e.key !== 'P') return;\n\
+                 \x20   on = !on;\n\
+                 \x20   el.classList.toggle('open', on);\n\
+                 \x20   if (on) { reset(); iv = Infinity; el.textContent = '\\u2026'; requestAnimationFrame(tick); }\n\
+                 \x20 });\n\
+                 })();"
             )))
         }
     }

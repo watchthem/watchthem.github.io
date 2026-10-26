@@ -3,12 +3,12 @@ use maud::{DOCTYPE, html};
 use std::path::Path;
 use xtask::{
     analytics_bridge, audio_bridge, audio_context_capture_script, base_url, daily_challenge_button,
-    daily_mode_query_bridge, description, favicon_links, fullscreen_bridge, game_id_bridge,
-    game_json_ld, game_page_info, gtag_head, hotkey_popup, loading_screen, loading_screen_bridge,
-    manifest_json, native_size, native_size_style, popup_pause_bridge, pwa_head, screenshot_bridge,
-    scroll_cue, session_signals_bridge, share_result_bridge, social_image, social_video,
-    stream_mode_query_bridge, sw_register_bridge, theme_init_script, title, top_banners,
-    variant_query_bridge,
+    daily_mode_query_bridge, description, favicon_links, fps_meter, fullscreen_bridge,
+    game_id_bridge, game_json_ld, game_page_info, gtag_head, hotkey_popup, loading_screen,
+    loading_screen_bridge, manifest_json, native_size, native_size_style, popup_pause_bridge,
+    pwa_head, screenshot_bridge, scroll_cue, session_signals_bridge, share_result_bridge,
+    social_image, social_video, stream_mode_query_bridge, sw_register_bridge, theme_init_script,
+    title, top_banners, variant_query_bridge,
 };
 
 fn main() {
@@ -99,6 +99,7 @@ fn main() {
                 (hotkey_popup(&name))
                 (daily_challenge_button())
                 (fullscreen_bridge())
+                (fps_meter())
                 (top_banners(&name))
             }
         }

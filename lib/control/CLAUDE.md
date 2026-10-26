@@ -14,6 +14,7 @@ not gameplay input (no game in this workspace takes player moves; see root CLAUD
 | `F` / double-click | toggle fullscreen | native: `macroquad::window::set_fullscreen`; WASM: page-level JS (`xtask::fullscreen_bridge`) |
 | `V` | cycle game variant (games that have one) | both |
 | `R` | seed editor (view/type/replay a seed) | both |
+| `P` | FPS readout, bottom-left: avg fps + worst frame | native: `FpsMeter` in `draw_overlay`; WASM: page-level rAF meter (`xtask::fps_meter`), which also counts skipped refreshes |
 | `S` | save screenshot | page-level JS (`xtask::screenshot_bridge`) |
 | `?` | hotkey popup | page-level JS (`xtask::hotkey_popup`) |
 | `Esc` | close popup / back to menu (bundle shell) or quit (standalone binary) | native |

@@ -19,6 +19,9 @@ const TWO_FINGER_PX_PER_STEP: f32 = 80.0;
 const SWIPE_MIN_DIST: f32 = 60.0;
 /// Swipes slower than this (start to release) are treated as a drag/tap, not a swipe.
 const SWIPE_MAX_SECS: f64 = 0.6;
+/// How often the native `P` FPS readout refreshes.
+#[cfg(not(target_arch = "wasm32"))]
+const FPS_WINDOW_SECS: f64 = 0.5;
 
 /// Set once by `bundle/src/shell.rs` before any game's `play_until_exit()` runs — this
 /// is the *only* place Esc genuinely returns to a menu, so it's the only place that
@@ -179,6 +182,81 @@ pub struct Control {
     /// mute gate (every `Clip` checks it) on every toggle, plus, on WASM, into
     /// `hcg_set_audio_muted` to suspend/resume the real audio hardware.
     muted: bool,
+    /// `P` toggles it. Native only: on WASM the page's `xtask::fps_meter` shows the
+    /// browser's own frame timing instead, which also catches skipped refreshes.
+    #[cfg(not(target_arch = "wasm32"))]
+    fps: FpsMeter,
+}
+
+/// Bottom-left `P` readout: average fps plus the worst single frame time over the last
+/// `FPS_WINDOW_SECS`. An average alone hides hitches (one 100ms frame among 30 still
+/// reads ~50fps). Counts frames itself rather than macroquad's `get_fps()`, which is
+/// 1/last-frame-time and jitters every frame. Sees only frames the loop submits — a
+/// compositor dropping one after the swap is invisible here.
+#[cfg(not(target_arch = "wasm32"))]
+struct FpsMeter {
+    visible: bool,
+    frames: u32,
+    window_start: f64,
+    last_frame: f64,
+    worst: f64,
+    avg_shown: f64,
+    worst_shown: f64,
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+impl FpsMeter {
+    fn new() -> Self {
+        let now = get_time();
+        Self {
+            visible: false,
+            frames: 0,
+            window_start: now,
+            last_frame: now,
+            worst: 0.0,
+            avg_shown: 0.0,
+            worst_shown: 0.0,
+        }
+    }
+
+    /// Call once per frame: counts it, and draws the readout when visible.
+    fn frame(&mut self) {
+        self.frames += 1;
+        let now = get_time();
+        self.worst = self.worst.max(now - self.last_frame);
+        self.last_frame = now;
+        let elapsed = now - self.window_start;
+        if elapsed >= FPS_WINDOW_SECS {
+            self.avg_shown = self.frames as f64 / elapsed;
+            self.worst_shown = self.worst;
+            self.frames = 0;
+            self.worst = 0.0;
+            self.window_start = now;
+        }
+        if !self.visible {
+            return;
+        }
+        let text = format!(
+            "{:.0} fps  worst {:.0} ms",
+            self.avg_shown,
+            self.worst_shown * 1000.0
+        );
+        let fs = 16.0;
+        let pad = 8.0;
+        let td = measure_text(&text, None, fs as u16, 1.0);
+        let w = td.width + pad * 2.0;
+        let h = td.height + pad * 2.0;
+        let x = 10.0;
+        let y = screen_height() - h - 10.0;
+        draw_rectangle(x, y, w, h, Color::new(0.0, 0.0, 0.0, 0.45));
+        draw_text(
+            &text,
+            x + pad,
+            y + h - pad - 2.0,
+            fs,
+            Color::new(0.85, 0.85, 0.9, 1.0),
+        );
+    }
 }
 
 /// Why a game's `play_until_exit()` loop returned control to the standalone shell (see
@@ -230,6 +308,8 @@ impl Control {
             seed_input: String::new(),
             pending_reseed: None,
             muted: false,
+            #[cfg(not(target_arch = "wasm32"))]
+            fps: FpsMeter::new(),
         }
     }
 
@@ -316,6 +396,11 @@ impl Control {
             unsafe {
                 hcg_set_audio_muted(self.muted as i32);
             }
+        }
+
+        #[cfg(not(target_arch = "wasm32"))]
+        if is_key_pressed(KeyCode::P) {
+            self.fps.visible = !self.fps.visible;
         }
 
         // Seed editor: `R` opens/closes it, prefilled from the seed actually driving
@@ -530,6 +615,7 @@ impl Control {
     pub fn draw_overlay(&mut self) {
         #[cfg(not(target_arch = "wasm32"))]
         {
+            self.fps.frame();
             let hint = if self.in_shell {
                 "Esc  Menu    ?  Help"
             } else {
@@ -612,7 +698,7 @@ impl Control {
         } else {
             "quit (or close this help)"
         };
-        let lines: [(&str, &str); 11] = [
+        let lines: [(&str, &str); 12] = [
             ("=", "speed up"),
             ("-", "slow down"),
             ("0", "reset speed"),
@@ -622,6 +708,7 @@ impl Control {
             ("V", "switch game variant (games that have one)"),
             ("R", "show / type a seed to replay"),
             ("S", "save screenshot"),
+            ("P", "show / hide FPS"),
             ("?", "toggle this help"),
             ("Esc", esc_desc),
         ];
