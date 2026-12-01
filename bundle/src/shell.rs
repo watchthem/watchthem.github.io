@@ -404,6 +404,10 @@ async fn run_game(idx: usize) -> control::ExitReason {
             size_to(snake::conf());
             snake::play_until_exit().await
         }
+        "sokoban" => {
+            size_to(sokoban::conf());
+            sokoban::play_until_exit().await
+        }
         "spider" => {
             size_to(spider::conf());
             spider::play_until_exit().await

@@ -51,6 +51,10 @@ const PREVIEW_BYTES: &[(&str, &[u8])] = &[
         include_bytes!(concat!(env!("OUT_DIR"), "/preview_snake.png")),
     ),
     (
+        "sokoban",
+        include_bytes!(concat!(env!("OUT_DIR"), "/preview_sokoban.png")),
+    ),
+    (
         "spider",
         include_bytes!(concat!(env!("OUT_DIR"), "/preview_spider.png")),
     ),

@@ -126,6 +126,9 @@ solver at a watchable interval). Common solver shapes:
 - **Per-tick heuristic or small search in the game's own code** (snake's BFS, game2048's
   expectimax, minesweeper's constraint solving, labyrinth's explorer, asteroids' threat
   model + flyable escape rollouts).
+- **Whole plan searched up front, then animated** (sokoban — one wrong push is fatal, so
+  greedy per-move scoring doesn't work): run the search incrementally, a few ms per frame,
+  with a visible "thinking" phase; the budget running out is the failure mode.
 
 Decide by measurement, not inspection: match-3 was built 1-ply on a branching-factor argument
 and beam search then beat it by 6–14pp at ~1.5ms/move. Tune against measured outcomes over a

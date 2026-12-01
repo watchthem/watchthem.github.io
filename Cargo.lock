@@ -642,6 +642,7 @@ dependencies = [
  "match-3",
  "minesweeper",
  "snake",
+ "sokoban",
  "spider",
  "sudoku",
  "tetris",
@@ -1273,6 +1274,18 @@ dependencies = [
 name = "snake"
 version = "0.1.0"
 dependencies = [
+ "control",
+ "game_common",
+ "macroquad",
+ "render_cache",
+ "screenshot",
+]
+
+[[package]]
+name = "sokoban"
+version = "0.1.0"
+dependencies = [
+ "audio",
  "control",
  "game_common",
  "macroquad",

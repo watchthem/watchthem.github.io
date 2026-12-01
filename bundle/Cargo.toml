@@ -24,6 +24,7 @@ labyrinth = { path = "../games/labyrinth" }
 match-3 = { path = "../games/match-3" }
 minesweeper = { path = "../lib/minesweeper" }
 snake = { path = "../games/snake" }
+sokoban = { path = "../games/sokoban" }
 spider = { path = "../games/spider" }
 sudoku = { path = "../games/sudoku" }
 tetris = { path = "../games/tetris" }

@@ -27,6 +27,7 @@ const GAME_NAMES: &[&str] = &[
     "match-3",
     "minesweeper",
     "snake",
+    "sokoban",
     "spider",
     "sudoku",
     "tetris",
