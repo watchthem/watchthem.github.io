@@ -296,9 +296,9 @@ impl Game {
         let cleared = cleared_rows.len() as u32;
         if cleared > 0 {
             let mut new_rows: Vec<[Cell; W]> = Vec::with_capacity(H);
-            for r in 0..H {
+            for (r, row) in self.board.iter().enumerate() {
                 if !cleared_rows.contains(&r) {
-                    new_rows.push(self.board[r]);
+                    new_rows.push(*row);
                 }
             }
             while new_rows.len() < H {

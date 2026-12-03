@@ -107,11 +107,7 @@ fn is_pointless_tableau_move(game: &Game, m: &Move) -> bool {
 
     // 3. Empties the pile and a King is available to occupy it. The degenerate
     //    King-led-run-to-empty-column case is already caught by `is_pointless_king_swap`.
-    if n == n_up && game.n_down[from] == 0 && king_available(game) {
-        return false;
-    }
-
-    true
+    !(n == n_up && game.n_down[from] == 0 && king_available(game))
 }
 
 /// A card only leaves the foundation when it immediately pays for itself: placing it onto

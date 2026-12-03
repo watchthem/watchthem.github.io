@@ -741,9 +741,8 @@ fn draw_game(game: &Game, layout: &Layout, in_flight: &HashSet<Card>) {
     }
 
     // ── Foundations ───────────────────────────────────────────────────────────
-    for s in 0..4usize {
+    for (s, f) in game.foundations.iter().enumerate() {
         let fx = layout.col_x(s + 3);
-        let f = &game.foundations[s];
         let gcol = if s == 1 || s == 2 {
             Color::new(0.55, 0.20, 0.20, 0.50)
         } else {

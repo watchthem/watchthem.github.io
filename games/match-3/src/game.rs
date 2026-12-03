@@ -1327,9 +1327,9 @@ fn compact_and_refill_segment(
 ) -> u32 {
     let mut collected = 0u32;
     let mut survivors: Vec<(usize, Tile)> = Vec::new(); // (original row, tile)
-    for row in start..end {
+    for (row, tiles) in board.tiles.iter().enumerate().take(end).skip(start) {
         if !cleared.contains(&(row, col)) {
-            survivors.push((row, board.tiles[row][col]));
+            survivors.push((row, tiles[col]));
         }
     }
 

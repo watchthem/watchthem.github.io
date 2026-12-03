@@ -321,8 +321,8 @@ pub async fn amain(cli: CliArgs) -> control::ExitReason {
                 },
             );
 
-            for i in 0..GRID {
-                if game.blocks[i] {
+            for (i, &blocked) in game.blocks.iter().enumerate() {
+                if blocked {
                     let x = (i % COLS as usize) as f32;
                     let y = (i / COLS as usize) as f32;
                     draw_rectangle(

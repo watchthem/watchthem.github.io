@@ -454,9 +454,9 @@ fn draw_board_frame() {
 /// looking broken rather than additive; the rim/fill alone already reads clearly as
 /// jelly without it.
 fn draw_jelly_underlay(board: &Board) {
-    for r in 0..H {
-        for c in 0..W {
-            if board.jelly[r][c] == 0 {
+    for (r, row) in board.jelly.iter().enumerate() {
+        for (c, &jelly) in row.iter().enumerate() {
+            if jelly == 0 {
                 continue;
             }
             let (x, y) = cell_xy(r as f32, c as f32);
@@ -486,9 +486,9 @@ fn draw_jelly_underlay(board: &Board) {
 fn draw_board_static(board: &Board) {
     draw_board_frame();
     draw_jelly_underlay(board);
-    for r in 0..H {
-        for c in 0..W {
-            draw_tile(r as f32, c as f32, board.tiles[r][c], 1.0, 1.0, true);
+    for (r, row) in board.tiles.iter().enumerate() {
+        for (c, &tile) in row.iter().enumerate() {
+            draw_tile(r as f32, c as f32, tile, 1.0, 1.0, true);
         }
     }
 }
@@ -496,10 +496,10 @@ fn draw_board_static(board: &Board) {
 fn draw_swap_live(pre: &Board, a: (usize, usize), b: (usize, usize), t: f32) {
     draw_board_frame();
     draw_jelly_underlay(pre);
-    for r in 0..H {
-        for c in 0..W {
+    for (r, row) in pre.tiles.iter().enumerate() {
+        for (c, &tile) in row.iter().enumerate() {
             if (r, c) != a && (r, c) != b {
-                draw_tile(r as f32, c as f32, pre.tiles[r][c], 1.0, 1.0, true);
+                draw_tile(r as f32, c as f32, tile, 1.0, 1.0, true);
             }
         }
     }
@@ -587,17 +587,10 @@ fn draw_fall_live(wave: &Wave, t: f32) {
     draw_jelly_underlay(&wave.board_after);
     let k = smoothstep(t);
     let moving: HashSet<(usize, usize)> = wave.falls.iter().map(|f| (f.to_row, f.col)).collect();
-    for r in 0..H {
-        for c in 0..W {
+    for (r, row) in wave.board_after.tiles.iter().enumerate() {
+        for (c, &tile) in row.iter().enumerate() {
             if !moving.contains(&(r, c)) {
-                draw_tile(
-                    r as f32,
-                    c as f32,
-                    wave.board_after.tiles[r][c],
-                    1.0,
-                    1.0,
-                    true,
-                );
+                draw_tile(r as f32, c as f32, tile, 1.0, 1.0, true);
             }
         }
     }
